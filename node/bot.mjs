@@ -98,6 +98,12 @@ async function resolveMarketPrice(state, symbol, position) {
   return null;
 }
 
+// Quiet Tide runs this starter signal unchanged on purpose: with only
+// about ten hours of race window left, a simple 4-vs-12 tick momentum
+// signal that needs no warm-up beyond a dozen polls is safer than a
+// tuned model, and the 15% per-symbol cap keeps the MPPM variance
+// penalty (gamma = 10) in check. Polling every 120 s gives the signal
+// its history inside half an hour.
 /** Simple short-vs-long moving-average momentum signal with conservative risk sizing for MPPM(gamma=10). */
 function computeSignal(closes) {
   if (closes.length < 12) return 0;

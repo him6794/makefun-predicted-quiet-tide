@@ -1,7 +1,13 @@
-// Sandbox entrypoint for predicted-crypto-race-01 (program/v1, Node 22, standard library only).
-// Copies PREDICTED.json from the repository root (/bot) to /output/PREDICTED.json.
-// Live trading runs on your own infrastructure using starter/node/bot.mjs or starter/python/main.py;
-// this sandbox runs with no network and env_secrets: false.
+// Quiet Tide sandbox entrypoint for predicted-crypto-race-01 (Node 22,
+// standard library only). The race itself runs live on the entrant's
+// machine in node/bot.mjs against https://api.predicted.gg; this sandbox
+// only hands the entry in, by copying the bind-by-receipt record from the
+// repository root (/bot) to /output/PREDICTED.json. The receipt is what
+// links this entry to the fresh predicted.gg agent @quiet-tide: a single
+// far-below-touch resting limit order whose client_order_id is the
+// deterministic bind nonce over the competition slug, the make.fun
+// account id and the agent id. If PREDICTED.json is missing, the entry
+// cannot be verified, so the run fails loudly instead of guessing.
 
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
