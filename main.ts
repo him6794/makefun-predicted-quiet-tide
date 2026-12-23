@@ -9,7 +9,7 @@
 // account id and the agent id. If PREDICTED.json is missing, the entry
 // cannot be verified, so the run fails loudly instead of guessing.
 
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
@@ -17,8 +17,13 @@ const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
 try {
+  const raw = readFileSync(join(BOT_DIR, 'PREDICTED.json'), 'utf8');
+  const parsed = JSON.parse(raw) as { handle?: unknown; order?: unknown; receipt?: unknown };
+  if (typeof parsed.handle !== 'string' || !parsed.order || !parsed.receipt) {
+    throw new Error('PREDICTED.json has no handle, order and receipt — run node/bind.mjs first');
+  }
   copyFileSync(join(BOT_DIR, 'PREDICTED.json'), join(OUTPUT_DIR, 'PREDICTED.json'));
 } catch (err) {
-  console.error(`PREDICTED.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
+  console.error(`PREDICTED.json could not be handed in from ${BOT_DIR}: ${(err as Error).message}`);
   process.exit(1);
 }
